@@ -3,19 +3,36 @@
 Wemos D1 mini (ESP8266, Funk per ESP-NOW) + HC-SR501 + MOSFET auf einer **einseitigen THT-Platine (28,5 × 57 mm, v1.2)**,
 in einem 3D-gedruckten, **spritzwassergeschützten Gehäuse**. Pro Board: 1 Bewegungsmelder, 1 Lampe, 1 Taster.
 
+<img src="hardware/Funklicht_3D_oben.png" alt="Platine von oben" height="320"> <img src="gehaeuse/Vorschau_Baugruppe.png" alt="Gehäuse" height="320">
+
 ## Ordner
 
 | Pfad | Inhalt |
 |---|---|
-| `hardware/Funklicht.kicad_pro` | KiCad-10-Projekt (Schaltplan + Platine), ERC/DRC fehlerfrei |
-| `hardware/jlcpcb/Funklicht_JLCPCB_Gerber.zip` | **Fertig zum Hochladen bei JLCPCB** |
-| `hardware/jlcpcb/Stueckliste.csv` | Stückliste |
-| `hardware/Funklicht_Schaltplan.pdf`, `Funklicht_3D_*.png`, `Funklicht_Platine.step` | Schaltplan, Ansichten, 3D-Modell |
+| `hardware/Funklicht.kicad_pro` | KiCad-10-Projekt (Schaltplan + Platine, von Hand geroutet), ERC/DRC fehlerfrei |
 | `hardware/lib/` | Projekt-Footprints (D1 mini auf Buchsenleisten, Lötaugen PIR, M3-Loch). PIR-Maße nach dem 3D-Modell von [ccadic/HC-SR501](https://github.com/ccadic/HC-SR501) |
-| `hardware/scripts/` | Python-Skripte, die Schaltplan und Platine erzeugen (mit KiCads `python.exe` ausführen) |
 | `firmware/Funklicht/` | Firmware (ESP-NOW), Einstellungen und Lampentabelle in `config.h` |
 | `gehaeuse/Funklicht_Gehaeuse.scad` | Parametrisches Gehäuse (OpenSCAD) |
-| `gehaeuse/stl/` | Druckdateien |
+| `platinen.toml`, `tools/kicad/` | Prüfung und Fertigungsdaten mit [pcb-fab-tools](https://github.com/veitforabetterworld/pcb-fab-tools) (Submodul) |
+
+Gerber, Stückliste, Schaltplan-PDF, STEP-Modell, Panel und STL liegen nicht im Repo, sondern werden erzeugt
+(Ergebnis in `build/`, siehe [Fertigungsdaten erzeugen](#fertigungsdaten-erzeugen)).
+
+## Fertigungsdaten erzeugen
+
+Voraussetzungen: KiCad 10, Python 3.11+, für die STL OpenSCAD. Nach dem Klonen einmal das Submodul holen:
+
+```sh
+git submodule update --init
+python tools/kicad/pft.py hook       # optional: prüft die Platine bei jedem Commit
+```
+
+| Befehl | Ergebnis |
+|---|---|
+| `python tools/kicad/pft.py check` | DRC, Schaltplan-Parität und ERC |
+| `python tools/kicad/pft.py export` | `build/funklicht/`: `Funklicht-gerber.zip` (für JLCPCB), Stückliste (`-handbestueckung.csv`), Schaltplan-PDF, Bestückungsplan, STEP, Ansichten |
+| `python tools/kicad/pft.py panel` | `build/funklicht/Funklicht-panel-gerber.zip`: 4 Platinen auf 99,4 × 99,5 mm (3 hochkant, 1 quer), Stege mit Mausbissen |
+| `python tools/kicad/pft.py stl` | `build/stl/*.stl`: alle Gehäuseteile |
 
 ## Schaltung
 
@@ -63,7 +80,8 @@ in einem 3D-gedruckten, **spritzwassergeschützten Gehäuse**. Pro Board: 1 Bewe
 
 ## Platine bestellen (JLCPCB)
 
-`hardware/jlcpcb/Funklicht_JLCPCB_Gerber.zip` hochladen. Einstellungen: **2 Lagen** (gleicher Preis wie 1 Lage,
+`build/funklicht/Funklicht-gerber.zip` (aus `pft.py export`) hochladen, oder für 4 Stück auf einmal
+`Funklicht-panel-gerber.zip` (aus `pft.py panel`, Panel bis 100 × 100 mm). Einstellungen: **2 Lagen** (gleicher Preis wie 1 Lage,
 durchkontaktierte Lötaugen lassen sich besser löten – Leiterbahnen liegen trotzdem nur unten), FR-4, 1,6 mm,
 HASL. Kein Bestückungsservice nötig.
 
@@ -84,7 +102,7 @@ Unter dem D1 mini nur Bauteile bis 6 mm Höhe. Die Lötaugen `V O G` liegen in d
 **Zwei Befestigungsschrauben liegen unter dem D1 mini** – Platine erst festschrauben, dann den D1 mini aufstecken.
 
 Befestigungslöcher (Platinenkoordinaten, Ursprung oben links): H1 (4,07 / 41,39), H2 (24,0 / 32,0), H3 (7,88 / 11,54).
-Der Schaltplan (`Funklicht_Schaltplan.pdf`) ist durchgehend verdrahtet: Versorgung links, D1 mini in der Mitte,
+Der Schaltplan (`hardware/Funklicht.kicad_sch`, als PDF aus `pft.py export`) ist durchgehend verdrahtet: Versorgung links, D1 mini in der Mitte,
 Lampenschaltung rechts, +12V-Schiene oben, GND-Schiene unten.
 
 ## Gehäuse (v2.0)
@@ -126,7 +144,7 @@ Kollisionsprüfungen in der SCAD-Datei (`part` = `kollision`, `kollision_taster`
 `kollision_klemmdeckel`, `kollision_schraubendreher`, `kollision_kontermutter`, `kollision_einbau`) liefern nur Flächenkontakte bzw. ein leeres
 Objekt. `kollision_einbau` prüft, dass die bestückte Platine von hinten bis in ihre Endlage geschoben werden kann.
 
-| Teil (`gehaeuse/stl/`) | Material | Druck |
+| Teil (`build/stl/`, aus `pft.py stl`) | Material | Druck |
 |---|---|---|
 | `gehaeuse.stl` | PETG | Front aufs Bett (schon gedreht), ohne Stützen (Eckblöcke mit 45°-Fase) |
 | `bodendeckel.stl` | PETG | Wandseite aufs Bett |

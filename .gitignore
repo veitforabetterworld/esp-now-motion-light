@@ -1,3 +1,7 @@
+# pcb-fab-tools: erzeugte Dateien (python tools/kicad/pft.py export|panel|render|stl)
+build/
+.pft-*
+
 # KiCad: lokale Dateien
 *.lck
 *.kicad_prl

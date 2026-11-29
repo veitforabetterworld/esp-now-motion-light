@@ -1,0 +1,67 @@
+# Platinen dieses Repos für pcb-fab-tools (tools/kicad/pft.py), Doku: tools/kicad/README.md
+ausgabe = "build"
+
+[platinen.funklicht]
+pcb = "hardware/Funklicht.kicad_pcb"
+readme_bild = "hardware/Funklicht_3D_oben.png"
+readme_ansicht = "oben"
+
+# 4er-Panel auf max. 100 x 100 mm: 3 Platinen hochkant, 1 quer darunter
+[platinen.funklicht.panel]
+spalt = 2.0
+rahmen = [3.0, 4.0]
+max = [100.0, 100.0]
+steg = 5.0
+mausbiss = [0.5, 0.8, 0.25]
+kopien = [
+  { x = 5.0,   y = 6.0,  drehung = 0,   stege = "hochkant" },
+  { x = 35.46, y = 6.0,  drehung = 0,   stege = "hochkant" },
+  { x = 65.92, y = 6.0,  drehung = 0,   stege = "hochkant" },
+  { x = 5.0,   y = 65.0, drehung = -90, stege = "quer" },
+]
+
+# Stege nur dort, wo kein Kupfer nah an der Kante liegt; die Klemmenseite (unten) bekommt keine.
+[platinen.funklicht.panel.stege]
+hochkant = [["oben", 7.0], ["oben", 21.46], ["links", 15.0], ["rechts", 15.0], ["links", 55.0, 3.0], ["rechts", 55.0, 3.0]]
+quer = [["oben", 7.0], ["oben", 21.46], ["rechts", 15.0], ["rechts", 50.0]]
+
+# Gehäuse (OpenSCAD): python tools/kicad/pft.py stl  ->  build/stl/<teil>.stl
+[[stl]]
+name = "gehaeuse"
+scad = "gehaeuse/Funklicht_Gehaeuse.scad"
+parameter = { part = "gehaeuse" }
+
+[[stl]]
+name = "bodendeckel"
+scad = "gehaeuse/Funklicht_Gehaeuse.scad"
+parameter = { part = "bodendeckel" }
+
+[[stl]]
+name = "klemmdeckel"
+scad = "gehaeuse/Funklicht_Gehaeuse.scad"
+parameter = { part = "klemmdeckel" }
+
+[[stl]]
+name = "tastenstift"
+scad = "gehaeuse/Funklicht_Gehaeuse.scad"
+parameter = { part = "tastenstift" }
+
+[[stl]]
+name = "regenschutz"
+scad = "gehaeuse/Funklicht_Gehaeuse.scad"
+parameter = { part = "regenschutz" }
+
+[[stl]]
+name = "dichtung"
+scad = "gehaeuse/Funklicht_Gehaeuse.scad"
+parameter = { part = "dichtung" }
+
+[[stl]]
+name = "klemmdichtung"
+scad = "gehaeuse/Funklicht_Gehaeuse.scad"
+parameter = { part = "klemmdichtung" }
+
+[[stl]]
+name = "linsendichtung"
+scad = "gehaeuse/Funklicht_Gehaeuse.scad"
+parameter = { part = "linsendichtung" }
